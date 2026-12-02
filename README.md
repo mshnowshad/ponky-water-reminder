@@ -25,6 +25,7 @@ When you work at a computer for hours, you forget to drink water. A small notifi
 | Package | Used for |
 |---|---|
 | `yad` | the popup window |
+| `unzip` | extracting `water_reminder.sh.zip` |
 | `pulseaudio-utils` | `paplay`, plays the ringtone |
 | `x11-xserver-utils` | `xrandr`, detects screen size |
 | `fonts-ubuntu` | Ubuntu font (optional, falls back to Noto Sans) |
@@ -37,55 +38,62 @@ When you work at a computer for hours, you forget to drink water. A small notifi
 
 ```bash
 sudo apt update
-sudo apt install yad pulseaudio-utils x11-xserver-utils fonts-ubuntu
+sudo apt install git unzip yad pulseaudio-utils x11-xserver-utils fonts-ubuntu
 ```
 
 ### 2. Clone the repo
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/water-reminder.git
-cd water-reminder
+git clone https://github.com/mshnowshad/ponky-water-reminder.git
+cd ponky-water-reminder
 ```
 
-### 3. Copy the script and make it executable
+### 3. Unzip the script
+
+The script is shipped as a zip file. Extract it **inside the repo folder**:
 
 ```bash
-mkdir -p ~/.local/bin
-cp water_reminder.sh ~/.local/bin/
-chmod +x ~/.local/bin/water_reminder.sh
+unzip water_reminder.sh.zip
+chmod +x water_reminder.sh
 ```
 
 ### 4. (Optional) Add a ringtone
 
-Copy any `.mp3` or `.wav` file you like to:
+Put any `.mp3`, `.wav` or `.ogg` file **in the same folder as `water_reminder.sh`**. The script automatically uses the first sound file it finds next to it:
 
 ```bash
-cp /path/to/your/sound.mp3 ~/.local/bin/water_reminder.mp3
+cp /path/to/your/sound.mp3 .
 ```
 
-If the file does not exist, the script simply runs without sound.
+If there is no sound file in that folder, the script simply runs without sound.
+
+Your folder should look like this:
+
+```
+ponky-water-reminder/
+├── README.md
+├── water_reminder.sh.zip
+├── water_reminder.sh      <- extracted
+└── your_sound.mp3         <- your ringtone (same folder as the .sh)
+```
 
 ### 5. Test it
 
 ```bash
-~/.local/bin/water_reminder.sh
+./water_reminder.sh
 ```
 
 The popup appears immediately. Click **Got it 💧** (or wait 60 seconds) and the next one comes after 45 minutes. Press `Ctrl+C` in the terminal to stop.
+
+> Do not move `water_reminder.sh` away from its sound file. If you move the script, move the ringtone with it.
 
 ---
 
 ## Start automatically on login
 
-### Option A: Startup Applications (GUI)
+Run these from inside the `ponky-water-reminder` folder.
 
-1. Open **Menu → Startup Applications**
-2. Click **+ → Custom command**
-3. Name: `Water Reminder`
-4. Command: `/home/YOUR_USERNAME/.local/bin/water_reminder.sh`
-5. Click **Add**
-
-### Option B: Terminal (one command)
+### Option A: Terminal (one command)
 
 ```bash
 mkdir -p ~/.config/autostart
@@ -93,10 +101,18 @@ cat > ~/.config/autostart/water-reminder.desktop <<EOF
 [Desktop Entry]
 Type=Application
 Name=Water Reminder
-Exec=$HOME/.local/bin/water_reminder.sh
+Exec=$PWD/water_reminder.sh
 X-GNOME-Autostart-enabled=true
 EOF
 ```
+
+### Option B: Startup Applications (GUI)
+
+1. Open **Menu → Startup Applications**
+2. Click **+ → Custom command**
+3. Name: `Water Reminder`
+4. Command: full path to the script, for example `/home/YOUR_USERNAME/ponky-water-reminder/water_reminder.sh`
+5. Click **Add**
 
 Log out and log in again, and it will start in the background.
 
@@ -111,7 +127,7 @@ Edit the variables at the top of `water_reminder.sh`:
 | Setting | Default | What it does |
 |---|---|---|
 | `INTERVAL` | `2700` | Seconds between reminders (2700 = 45 min) |
-| `RINGTONE` | `~/.local/bin/water_reminder.mp3` | Sound file to play |
+| Sound file | first `.mp3/.wav/.ogg` next to the script | Ringtone |
 | `--timeout=60` | 60 | Seconds before the popup closes itself |
 | `PAD_LINES=$((SCREEN_H / 70))` | `70` | Vertical position of the text |
 
@@ -127,7 +143,9 @@ Colors are in the `CSS` block: `#2C001E` / `#5E2750` (background) and `#E95420` 
 
 **`yad required` error**: run `sudo apt install yad`.
 
-**No sound**: check that the ringtone path exists, and test with `paplay ~/.local/bin/water_reminder.mp3`.
+**`unzip: command not found`**: run `sudo apt install unzip`.
+
+**No sound**: make sure the sound file is in the same folder as `water_reminder.sh`, and test it with `paplay your_sound.mp3`.
 
 **Text is not centered vertically**: adjust the `70` value as described above. Different screen resolutions may need a different number.
 
@@ -141,8 +159,8 @@ Colors are in the `CSS` block: `#2C001E` / `#5E2750` (background) and `#E95420` 
 
 ```bash
 pkill -f water_reminder.sh
-rm ~/.local/bin/water_reminder.sh ~/.local/bin/water_reminder.mp3
 rm ~/.config/autostart/water-reminder.desktop
+rm -r ~/path/to/ponky-water-reminder     # delete the repo folder
 ```
 
 ---
