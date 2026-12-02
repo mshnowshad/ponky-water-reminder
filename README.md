@@ -1,5 +1,10 @@
 # 💧 Water Reminder for Linux
 
+<p align="center">
+  <img src="water-reminder.png" alt="Water Reminder preview" width="600">
+</p>
+
+
 A tiny Bash script that shows a **fullscreen, Ubuntu-styled popup** every 45 minutes to remind you to drink water. It plays an optional sound, closes itself after 60 seconds, and starts automatically when you log in.
 
 - Aubergine gradient background and Ubuntu-orange button
